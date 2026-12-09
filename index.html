@@ -98,6 +98,7 @@ svg#board.draw{cursor:crosshair}
  <label><input type="checkbox" id="rem" checked style="padding:0"> Angemeldet bleiben</label>
  <button id="bUnlock" class="pri">Öffnen</button>
  <div id="lerr"></div>
+ <div class="status" id="ver" style="margin-top:16px"></div>
 </div></div>
 
 <div class="app">
@@ -195,6 +196,7 @@ svg#board.draw{cursor:crosshair}
 <div class="drawer" id="drawer">
  <h2 class="t">Kader <button id="bKx" style="flex:none;min-width:0;padding:4px 10px">✕</button></h2>
  <div class="status">Namen auf eine Figur ziehen. Auf das Rund tippen = Foto wählen.</div>
+ <div class="status" id="srcinfo"></div>
  <div id="plist"></div>
  <div class="card">
   <h2>Spieler hinzufügen</h2>
@@ -208,12 +210,13 @@ svg#board.draw{cursor:crosshair}
  <div class="card">
   <h2>Kader sichern</h2>
   <div class="status">Änderungen und Fotos gelten nur bis zum Neuladen. Mit „Exportieren“ entsteht die verschlüsselte Datei <b>kader.enc.json</b> – ins GitHub-Repo neben index.html legen, dann sieht jeder Spieler den Kader.</div>
-  <div class="bar"><button id="bExp" class="pri">Verschlüsselt exportieren</button></div>
+  <div class="bar"><button id="bExp" class="pri">Verschlüsselt exportieren</button><button id="bExpCopy">Als Text kopieren</button></div>
  </div>
  <div class="card">
   <h2>Kennwort ändern</h2>
   <input id="npw" type="password" placeholder="Neues Kennwort (mind. 8 Zeichen)" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%">
   <div class="bar"><button id="bNpw">Setzen &amp; exportieren</button></div>
+  <div class="status" id="verd"></div>
   <div class="status">Erzeugt eine neue <b>kader.enc.json</b> (mit Fotos). Ins Repo hochladen und die alte ersetzen – erst dann gilt das neue Kennwort für alle. Groß-/Kleinschreibung wird ignoriert.</div>
  </div>
  <input type="file" id="file" accept="image/*" hidden>
@@ -267,8 +270,10 @@ svg#board.draw{cursor:crosshair}
 
 <script>
 const $=id=>document.getElementById(id);
+const VERSION='1.4 · 09.12.2026';
+$('ver').textContent='Version '+VERSION;$('verd').textContent='App-Version '+VERSION;
 // ---------- Verschlüsselung (AES-GCM, Schlüssel aus Kennwort per PBKDF2) ----------
-const ENC={"v":1,"i":200000,"s":"CycxXRQdkvjKGKH7N/NPmA==","n":"S9EwoupfCnN98DBD","c":"asnaRfduDFyUlUlCkiTMfUZxscD3Q5XlBlYvbQaeoDiF8nHLPZyJiC/x0Lc0OEz7T7PdBrQWmiPQeOEVmI+6nq+rxlGb4vut8WsRjGOJqi4FB5KrTIwzAAJdBSGK5AKpH1KZBNGlib/8yndabzQ2oqvNXA/NoHAFupFb0FUFMUqpIersCiSneHe+P/3vYiIUVPb+aR5ItWTMtJztZlNiiUFx725nMp0DZsNTEHCzPLQtTT+1KdPMUXkPSes7pDkIsTNftjHvKn02t0lcLWJYIVZMANrCk75PKFveZNRYuKtBseWFOMfZ037ZRSRQgsm4BlKgJQmxTTG/czno3Q+EsVKqfRMR9LheaPj4ypWeTcchufmxxNmV8pKk5XfnBxFoFsX8lOw/X1vGWnVUr++x9Rv1h8AIHZAhqNT3Y4zpkWZ1E86QYG1sME3YLCauBKyW5MDYSeAusSIIkwu73GMRBLGCQvVz7a8ymhbAqskH0Xo1lL7PVOEt8Ngw2KK7s+wIKaFkqmRseHyWFuBZiT3ArU6MzL3kgndnAZjDDJCk7IRKdywCEb6v4NcL6KdP9mmFc04Nr0ZNPn1a8cmHnP8XBv8RPWmgFHR5RW6y9fpYAOAvjufUHsuLhaI5nVIMEXlzQ9M+sy8E72xiPF/4PmAqwHMPLF6JXSOoptK56R2Q4N5kyYDe2jF8oV+Cz0jq7Y+VxjUUenyhDdTS5u5iavX2bHd5CbboXw9VsmXUYX12EY531Uq+dLUz5BiIFZG9NepSeMUEU7DSO+QEw9iw1tiqQt3gWC0q8TwHoayuT68EWi0tjlyvnLyxGAsETpdLC69KdYsqhmgorsOcn3p2NryzlSbtfB03r1RNiRi4Aryxy0wmHWI5sxeVft8u+zAQmhOiYkfx+vUwvgW/Dt2uoBNeCzCmH/oWn4+KmhlC9naea69mXL5/+b7I5FdyqIP+68RFZsIb2tLipklFeUlAKUjPhCyd5LNghp6TrzBc1IBPVVnVQWk4+dPB2MumIjQ//YNfakB3TEBoof4KF4nOMA4BMLwmLZJwT7IXX3s3MFnLfW1qezz5AVwlcN/+CkfJK0K9B6hsvyteQxAyWRj8i0FwFSLieVHpktGHNi9xzlauxHyJBvT6+eIqQafZDE/1fR0gbbhFMzvVfd86hBd9TVtp1HJLoMmNCDKgnNa11eF7xiZCM6Kx+vMHX7Ez5qB+bNzMtkBm9b6FSg+xMNYYCcTDcvTv6KFaZ3f7OGREfFON5OIaA6RcRLv26O0J1iwrUokaz86Mar5JyI2bCrUDWnCGcFrEPMi1i1WLndWfA5STzHl7r6gXlsPFFHxHzytFhnEb4tt6iMpm2TGFwYXaylvKXKC/tXyUYba0nkza7Vnjl/eFRTW1LPbd17nT79VHxM/LSGzte47QQv3LBsDbiu37NV/btrcM/VuLwrBu/i1ZJQuwcHt6CGE769M5JX18/6ZwqPBE2uDk1DsW/cGCsoGv81yJEec5FliRVQ6S9xBPu6NSk1CaL3aHza+5FdInOBnNStYyV6GBsXav8lo+pCRL6AWC7whFgoi1cfroi3M7yGSZ3RqB85Z15tSuT1QyfPAUG4j8hmRAjg=="};
+const ENC={"v":1,"i":200000,"s":"sNB+KfaW7rP0bTA0mxi05Q==","n":"cmlMkLRZ+MTjRYil","c":"7iN/YVBklEP1LfO9BQ9eZ+nouecVdlLgFyJQ6odGWu6p/tPRFwjk0AUkSECKtQqGJgymhCOcxJQ/Ne5OoB+4CWCeDRKhQWinjLbcTKMHbKgpI1rJImqKIVL1oymaSzhCvvXCgo2XtP50h0JSMAiRrtBIdu7SqTl2AV1KgqgTn+BEL28CcxbT9HbS2e05oYq9+MH2u579XflYAffHlEEHlZBGLaxBbas3NuvAHcvOEmTvTyRAD4vxksxgbndw4pk4FmqBPhIx+2NTdw3I4GmSVSH+BGH52UAGECQAAi2Rzw7zkJpJHBX66Dcx+k2rcWDQHY/8nbE0Hpvr+Hf1adizP3JiT3+spmbAK+vu0sQxnwZ5MvykZwAeZrzP+kosbyUO5K9sNFtBUVRXhL8MnoiBcth0m9hRbw2I1C8BqJu6LFch6zImkZX4fvEfdJ26QqKu9L+pJ3zOamNTX/v/SZih7UjIfvrU4r/9A+j57CJQMK0MZMb/DFAENpYpUiuhoZM3tLWPY/8Dx+/qapWfiXX7Ke58OA221sQwYkwzzmktnqkxZUa8owYScajDm39/2PZYXUREpAKGzRF7MQodoxUZYkGqiYYXqlHC+V3ySjNhBtCCQIpWC3V98nh6XZUfdWyohEUsgayZsBW0uJZS/Wz0fAUg6IEtZF54urKvYp5S8tmG5ebwYzrqxRK1iRGllwzFx1LjJOKau0sR8uKQhS09eNZfp9gcOGBHJLAXxRNOUazhlfzy3ApgqvLm55rYG3s6ud6zPghIiEQwNrrvugc+Id3C4iP1cjGEDTCSsANrTnXbU8Ab10cKnn26kn70r7JnmeTgZHa1/XucKsKiK5J+IrN41WN1rI67wLwCabvpdqntdPlB/bGUFAyGZY+eAy8a+x7Zkypv01saflag5iP9B/5bRjE9yf3OAlAqDFcwsQmze5VgKocEHAqhLjzaH9GQWNE1qAMxEZoq+2o54DecapJkAB3+I0huxOpPL0+MPL9oxN0CzN4fMlzw0RqfxK1Jxc6xK7agoGd5vs3OMinNAWTbK7fW9mXbHiHoYBjPwq0/a6yKBBWeeH0J7CU1jcdf9l/p1TpB2kw+wchY8qyv0RSYLcICWrIdgsKbGey+fQWM10DxobPtTNZIerTPStL1hWqiw3BwHXAUdrlgUsQWwpaSNEfKHNTLboKZPZRyvNDmadGrIO8kZfsGoeEXUV7dbvW0vBmEpRLwioS2kfPXwZO+Q86aNn4SsO2/EzifmnaAYjSIPE703jsxRDRD4bfIjOzlI3D/s+IpEv8mi48+X3HMJ7c+8e7JN9Ry0JymmPYKfxr+BZqDBRnRTiQdmHt1qjTEpAcKyyX7qP07Z6BnFTgGYAzWhMOMq96bksrIbQz2amVZzZ0BneTchz16bm+Kdxz3eYtbl4Td1fnWQj6Kj6tkMgj7LdPC16+pfD7AWCwh412xAT7Ppx95PrERaGz8pzwStJZBA+67g9DpyU1yVra1v+nDoR3O5m4sVtOKq6UdgJBB8u9Kf5WUcBBW7QJwa8t1fIHUfyoWR+9TJ6Zk0AC740Pq8oK+w5VffLk0CL4LS2vNIjRBgL1TQ39Ltc63LN7OUlBXwA=="};
 const b64e=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
 const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function dkey(pw,s,i){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:i,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
@@ -996,11 +1001,16 @@ $('bClr').onclick=()=>{assign={};saveA();refreshToks();};
 $('bExp').onclick=exportKader;
 async function exportKader(){
   try{
-    const b=await enc({roster},PW);
+    const b=await enc({roster},PW);ls.set('hb-kader',b);
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));
     a.download='kader.enc.json';document.body.appendChild(a);a.click();a.remove();
   }catch(e){say('Export fehlgeschlagen.');}
 }
+$('bExpCopy').onclick=async()=>{
+  try{const t=JSON.stringify(await enc({roster},PW));await navigator.clipboard.writeText(t);
+    say('Kopiert ('+Math.round(t.length/1024)+' KB). In GitHub: kader.enc.json öffnen → Stift-Symbol → alles ersetzen → Commit.');}
+  catch(e){say('Kopieren nicht möglich – bitte „Exportieren“ nutzen.');}
+};
 $('bNpw').onclick=async()=>{
   const n=norm($('npw').value);
   if(n.length<8){say('Kennwort zu kurz (mindestens 8 Zeichen).');return;}
@@ -1060,16 +1070,19 @@ addEventListener('keydown',e=>{
 // ---------- Anmeldung ----------
 const norm=p=>String(p||'').trim().toLowerCase();
 async function unlock(pw0,remember){
-  const pw=norm(pw0);let data=null,warn='';
+  const pw=norm(pw0);let b=null,data=null,src='';
+  // Die Datei kader.enc.json im Repo ist maßgeblich: nur ihr Kennwort gilt.
   try{
-    const r=await fetch('kader.enc.json',{cache:'no-store'});
-    if(r.ok){const b=await r.json();try{data=await dec(b,pw);}catch(e){warn='Hinweis: kader.enc.json passt nicht zu diesem Kennwort – Fotos fehlen.';}}
-  }catch(e){}
-  if(!data){try{data=await dec(ENC,pw);}catch(e){return false;}}
+    const r=await fetch('kader.enc.json?v='+Date.now(),{cache:'no-store'});
+    if(r.ok){b=await r.json();ls.set('hb-kader',b);src='aus kader.enc.json';}
+    else{try{localStorage.removeItem('hb-kader');}catch(e){}}
+  }catch(e){b=ls.get('hb-kader',null);if(b)src='aus Zwischenspeicher (offline)';}
+  if(b){try{data=await dec(b,pw);}catch(e){return false;}}
+  else{try{data=await dec(ENC,pw);src='eingebaute Namensliste (kader.enc.json fehlt)';}catch(e){return false;}}
   PW=pw;roster=data.roster||[];
   if(remember)ls.set('hb-pw',pw);
   $('lock').remove();
-  renderRoster();renderList();refreshToks();ui();if(warn)say(warn);
+  renderRoster();renderList();refreshToks();ui();$('srcinfo').textContent='Kader '+src+' · '+roster.length+' Spieler';
   if(location.hash.startsWith('#SZ1.'))loadCode(location.hash.slice(1),true);
   return true;
 }
