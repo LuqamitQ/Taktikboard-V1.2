@@ -94,7 +94,7 @@ svg#board.draw{cursor:crosshair}
  <div class="dot">🤾</div>
  <h1>IF Stjernen II</h1>
  <div class="status">Taktikboard · Kennwort eingeben</div>
- <input id="pw" type="password" placeholder="Kennwort" autocomplete="current-password">
+ <input id="pw" type="password" placeholder="Kennwort" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
  <label><input type="checkbox" id="rem" checked style="padding:0"> Angemeldet bleiben</label>
  <button id="bUnlock" class="pri">Öffnen</button>
  <div id="lerr"></div>
@@ -210,6 +210,12 @@ svg#board.draw{cursor:crosshair}
   <div class="status">Änderungen und Fotos gelten nur bis zum Neuladen. Mit „Exportieren“ entsteht die verschlüsselte Datei <b>kader.enc.json</b> – ins GitHub-Repo neben index.html legen, dann sieht jeder Spieler den Kader.</div>
   <div class="bar"><button id="bExp" class="pri">Verschlüsselt exportieren</button></div>
  </div>
+ <div class="card">
+  <h2>Kennwort ändern</h2>
+  <input id="npw" type="password" placeholder="Neues Kennwort (mind. 8 Zeichen)" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%">
+  <div class="bar"><button id="bNpw">Setzen &amp; exportieren</button></div>
+  <div class="status">Erzeugt eine neue <b>kader.enc.json</b> (mit Fotos). Ins Repo hochladen und die alte ersetzen – erst dann gilt das neue Kennwort für alle. Groß-/Kleinschreibung wird ignoriert.</div>
+ </div>
  <input type="file" id="file" accept="image/*" hidden>
 </div>
 
@@ -262,7 +268,7 @@ svg#board.draw{cursor:crosshair}
 <script>
 const $=id=>document.getElementById(id);
 // ---------- Verschlüsselung (AES-GCM, Schlüssel aus Kennwort per PBKDF2) ----------
-const ENC={"v":1,"i":200000,"s":"mOYnfd+9sE6/sRKEzWkNtQ==","n":"soBhBKg/uVDNnXeN","c":"ql4rPpz7d+FJWdaXc29zLqSZ3YcnWxQHA+aLWvjTvcoWidS9gAk+fZn/ZWGK4vyYceg5dYA/eb8zUzkKb5/gFKlVcfdwgaizkLZzm+wPOU8YaF9C0wh3v9FSHZs62wjjgsdMlj6Nc4KSpm1KvmEuLwCDC6AaKKMPgLZvYGa17Joahcx8///M3sXzbVlCE0ofizCg53yNuYLR+pYJ/YPJUQEJygeMBQnHMKef4ystP3/mmZcz1DkZ22kTYlvzRnlFm+w/IyaFUnXlMAackgZbZ12KXhQoatcWm9ucBAAusokt5xpfCiHu+Cm0kWX2zycxym9fBGa98BXIFuIf0fRjQvaXgcSCDgBFpw5Pp5zKUdBUc3WIKXrhF/5daWuM5/RJ7TYz2RcOzT4k2/KF1l9KIBx06PrNxQudYpAwy0QBE0VILQdXjaiUg2V6LjA9ZbMoAJ0u5cXoYE6DPkL+LcUd3xfjo0CFiEnv1YDw9FTOfRgCkMJgJxm/3lxQqnaZ+5K0cR+iDD1Fc+f9sxmF7n1UsrKDasrB6ClShvjBDpWVpo0pBbrjNdQFaLJ941re0dluwaNZu/230Aizs15HM5gRiAZ7JVy1HHrMSInJ5OJOKJgtPEukQkwfqWwC3gXrgPvXr/KeVf7AyB/hktVivRGFMZSzL/tc8+86kp+KJtdGgCu9io0UVcuR39n9vd9XHbF2LQKsM17geMG2ZRYMpNHQ5P1pVitfg9/Cu4qj+WrFEvhgDXpUVQ+IOlD7gR+8+uG0WVB+EfN2B2y5VUs8thHO8QEiFBloPupLTapbYUsK5wwvm+7S9BLvCrJ7wQlnxt23L4phTN9B3Tfjb9KhkJHo436y+YMesRFt+/ZJ2Mkc81nJelnTnBjSMUSNuoaP+sL04pJgHkUmsh8gHx4s0gnbk1WpFY/TFSaKaZWwYo7+gj3c4hWRS45ampK9FBWbn4L8J93phSgTRgSu44URh7CXjtwTOR/L8IZ2uJLifeZZaVkztpweITTFZJGak+T6okgQGQG4texFhB7NcwI0pZOgdJ2DS1azbfbW6sdcVc7qctTM+oQUae3cGZvQaVvavqrfCMtDq0MkM+CQRaHvh/L/HxZ16LlGg1hNFBCtbPIiQUGVfzm8R/doI1LteDqJWYuJW6940B0dE328ChKsQd4DOnFrzUHMJU4EyrdzfYk3tAYIll0pJaUkYdsrnSRZ3G9l0LJAmwKpLiybkyV753s8ud2ZFj+g7qoNJiXqmE52L/EXk3Ber0RUVLf4NmwJkmSx6bYjZ9G66wx3lZytUbemOTM1HQ9dd5+nT9Sni2gpifq6M/59rMp6cOFP9BjuM7gr7DEerxAKqA8kpVaCmXXBiAa1X0eIeJs1r21OdDIHf9ie0yaxAQLFkwRzhH2ROFzNG/bF0SXXZXc4YzuIzA6Nvb+dLX4FYQKPnLHCWxObw4HOYbl1HCfqXyIr4OYYWFCFRAfI3fU0diHvYMEhJnj4I3+SUrMf5J2p48pLIU3khSgGOe/8NKoGR1ynIZGomEbBXnSBW6v3kksb4YgoWJ2bLNOYU3K0oLeKzll79gl3kZyRM+DUhvN0LTus4zK+I15bZszQN8X6Cw=="};
+const ENC={"v":1,"i":200000,"s":"CycxXRQdkvjKGKH7N/NPmA==","n":"S9EwoupfCnN98DBD","c":"asnaRfduDFyUlUlCkiTMfUZxscD3Q5XlBlYvbQaeoDiF8nHLPZyJiC/x0Lc0OEz7T7PdBrQWmiPQeOEVmI+6nq+rxlGb4vut8WsRjGOJqi4FB5KrTIwzAAJdBSGK5AKpH1KZBNGlib/8yndabzQ2oqvNXA/NoHAFupFb0FUFMUqpIersCiSneHe+P/3vYiIUVPb+aR5ItWTMtJztZlNiiUFx725nMp0DZsNTEHCzPLQtTT+1KdPMUXkPSes7pDkIsTNftjHvKn02t0lcLWJYIVZMANrCk75PKFveZNRYuKtBseWFOMfZ037ZRSRQgsm4BlKgJQmxTTG/czno3Q+EsVKqfRMR9LheaPj4ypWeTcchufmxxNmV8pKk5XfnBxFoFsX8lOw/X1vGWnVUr++x9Rv1h8AIHZAhqNT3Y4zpkWZ1E86QYG1sME3YLCauBKyW5MDYSeAusSIIkwu73GMRBLGCQvVz7a8ymhbAqskH0Xo1lL7PVOEt8Ngw2KK7s+wIKaFkqmRseHyWFuBZiT3ArU6MzL3kgndnAZjDDJCk7IRKdywCEb6v4NcL6KdP9mmFc04Nr0ZNPn1a8cmHnP8XBv8RPWmgFHR5RW6y9fpYAOAvjufUHsuLhaI5nVIMEXlzQ9M+sy8E72xiPF/4PmAqwHMPLF6JXSOoptK56R2Q4N5kyYDe2jF8oV+Cz0jq7Y+VxjUUenyhDdTS5u5iavX2bHd5CbboXw9VsmXUYX12EY531Uq+dLUz5BiIFZG9NepSeMUEU7DSO+QEw9iw1tiqQt3gWC0q8TwHoayuT68EWi0tjlyvnLyxGAsETpdLC69KdYsqhmgorsOcn3p2NryzlSbtfB03r1RNiRi4Aryxy0wmHWI5sxeVft8u+zAQmhOiYkfx+vUwvgW/Dt2uoBNeCzCmH/oWn4+KmhlC9naea69mXL5/+b7I5FdyqIP+68RFZsIb2tLipklFeUlAKUjPhCyd5LNghp6TrzBc1IBPVVnVQWk4+dPB2MumIjQ//YNfakB3TEBoof4KF4nOMA4BMLwmLZJwT7IXX3s3MFnLfW1qezz5AVwlcN/+CkfJK0K9B6hsvyteQxAyWRj8i0FwFSLieVHpktGHNi9xzlauxHyJBvT6+eIqQafZDE/1fR0gbbhFMzvVfd86hBd9TVtp1HJLoMmNCDKgnNa11eF7xiZCM6Kx+vMHX7Ez5qB+bNzMtkBm9b6FSg+xMNYYCcTDcvTv6KFaZ3f7OGREfFON5OIaA6RcRLv26O0J1iwrUokaz86Mar5JyI2bCrUDWnCGcFrEPMi1i1WLndWfA5STzHl7r6gXlsPFFHxHzytFhnEb4tt6iMpm2TGFwYXaylvKXKC/tXyUYba0nkza7Vnjl/eFRTW1LPbd17nT79VHxM/LSGzte47QQv3LBsDbiu37NV/btrcM/VuLwrBu/i1ZJQuwcHt6CGE769M5JX18/6ZwqPBE2uDk1DsW/cGCsoGv81yJEec5FliRVQ6S9xBPu6NSk1CaL3aHza+5FdInOBnNStYyV6GBsXav8lo+pCRL6AWC7whFgoi1cfroi3M7yGSZ3RqB85Z15tSuT1QyfPAUG4j8hmRAjg=="};
 const b64e=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
 const b64d=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function dkey(pw,s,i){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:i,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
@@ -987,12 +993,20 @@ $('bImp').onclick=()=>{
   $('pbulk').value='';renderRoster();
 };
 $('bClr').onclick=()=>{assign={};saveA();refreshToks();};
-$('bExp').onclick=async()=>{
+$('bExp').onclick=exportKader;
+async function exportKader(){
   try{
     const b=await enc({roster},PW);
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b)],{type:'application/json'}));
     a.download='kader.enc.json';document.body.appendChild(a);a.click();a.remove();
   }catch(e){say('Export fehlgeschlagen.');}
+}
+$('bNpw').onclick=async()=>{
+  const n=norm($('npw').value);
+  if(n.length<8){say('Kennwort zu kurz (mindestens 8 Zeichen).');return;}
+  PW=n;if(ls.get('hb-pw',null))ls.set('hb-pw',n);
+  await exportKader();$('npw').value='';
+  say('Neue kader.enc.json erstellt. Ins Repo hochladen (alte ersetzen) und das neue Kennwort merken.');
 };
 const drawer=$('drawer');
 const toggleDrawer=()=>drawer.classList.toggle('open');
@@ -1044,14 +1058,18 @@ addEventListener('keydown',e=>{
 });
 
 // ---------- Anmeldung ----------
-async function unlock(pw,remember){
-  let data;
-  try{data=await dec(ENC,pw);}catch(e){return false;}
-  try{const r=await fetch('kader.enc.json',{cache:'no-store'});if(r.ok)data=await dec(await r.json(),pw);}catch(e){}
+const norm=p=>String(p||'').trim().toLowerCase();
+async function unlock(pw0,remember){
+  const pw=norm(pw0);let data=null,warn='';
+  try{
+    const r=await fetch('kader.enc.json',{cache:'no-store'});
+    if(r.ok){const b=await r.json();try{data=await dec(b,pw);}catch(e){warn='Hinweis: kader.enc.json passt nicht zu diesem Kennwort – Fotos fehlen.';}}
+  }catch(e){}
+  if(!data){try{data=await dec(ENC,pw);}catch(e){return false;}}
   PW=pw;roster=data.roster||[];
   if(remember)ls.set('hb-pw',pw);
   $('lock').remove();
-  renderRoster();renderList();refreshToks();ui();
+  renderRoster();renderList();refreshToks();ui();if(warn)say(warn);
   if(location.hash.startsWith('#SZ1.'))loadCode(location.hash.slice(1),true);
   return true;
 }
@@ -1066,4 +1084,3 @@ $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin();});
 </script>
 </body>
 </html>
-
